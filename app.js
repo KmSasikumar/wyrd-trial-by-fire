@@ -139,16 +139,19 @@ function render() {
   const blocked = fire.filter((i) => i.status === "blocked").length;
   $("d-fire").textContent = `${overdue} overdue · ${blocked} blocked. Start here.`;
   $("n-ship").textContent = ship.length;
-  const dueToday = ship.filter((i) => daysUntil(i) === 0).length;
-  const inReview = ship.filter((i) => i.status === "client_review").length;
-  $("d-ship").textContent = `${dueToday} due today · ${inReview} waiting on client review.`;
+  const dueSoon = ship.filter((i) => daysUntil(i) <= 1).length;
+  const inReview = ship.length - dueSoon;
+  $("d-ship").textContent = `${dueSoon} due today/tomorrow · ${inReview} more waiting on client review.`;
   const byClient = new Map();
   for (const i of open) byClient.set(i.client, (byClient.get(i.client) || 0) + 1);
-  const topClient = [...byClient.entries()].sort((a, b) => b[1] - a[1])[0];
+  const ranked = [...byClient.entries()].sort((a, b) => b[1] - a[1]);
+  const tied = ranked.filter(([, n]) => ranked[0] && n === ranked[0][1]);
   $("n-load").textContent = open.length;
-  $("d-load").textContent = topClient
-    ? `open jobs. Heaviest: ${topClient[0]} with ${topClient[1]}.`
-    : "open jobs.";
+  $("d-load").textContent = !ranked[0]
+    ? "open jobs."
+    : tied.length > 1
+      ? `open jobs. ${tied.length} clients tied heaviest at ${ranked[0][1]} each.`
+      : `open jobs. Heaviest: ${ranked[0][0]} with ${ranked[0][1]}.`;
 
   for (const key of ["fire", "ship", "load"]) {
     $(`ans-${key}`).classList.toggle("is-on", state.slice === key);
