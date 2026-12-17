@@ -62,9 +62,9 @@ function groupOf(item) {
 }
 
 const GROUPS = [
-  { key: "fire", title: "🔥 On fire", why: "Overdue or blocked — these need a human before anything else." },
+  { key: "fire", title: "🔥 On fire", why: "Overdue or blocked — assign owners before noon." },
   { key: "ship", title: "📅 Due today & tomorrow", why: "The ship-it window. Nothing here can slip quietly." },
-  { key: "review", title: "👀 Waiting on client", why: "Not building, chasing. One nudge each keeps these moving." },
+  { key: "review", title: "👀 Waiting on client", why: "Ball in their court — nudge at 14:00." },
   { key: "motion", title: "▶ In motion", why: "Open work with breathing room — sorted by priority, then due date." },
   { key: "done", title: "✓ Done", why: "Shipped. Kept for reference, collapsed so it stops shouting." },
 ];
@@ -147,11 +147,17 @@ function render() {
   const ranked = [...byClient.entries()].sort((a, b) => b[1] - a[1]);
   const tied = ranked.filter(([, n]) => ranked[0] && n === ranked[0][1]);
   $("n-load").textContent = open.length;
-  $("d-load").textContent = !ranked[0]
+  const maxLoad = ranked[0] ? ranked[0][1] : 1;
+  $("d-load").innerHTML =
+    (ranked.length
+      ? `<span class="load-bars">${ranked.map(([name, n]) =>
+          `<span class="load-row"><span class="load-name">${esc(name.split(" ")[0])}</span><span class="load-track"><span class="load-fill" style="width:${Math.round(n / maxLoad * 100)}%"></span></span><b>${n}</b></span>`).join("")}</span>`
+      : "") +
+    (!ranked[0]
     ? "open jobs."
     : tied.length > 1
       ? `open jobs. ${tied.length} clients tied heaviest at ${ranked[0][1]} each.`
-      : `open jobs. Heaviest: ${ranked[0][0]} with ${ranked[0][1]}.`;
+      : `open jobs. Heaviest: ${ranked[0][0]} with ${ranked[0][1]}.`);
 
   for (const key of ["fire", "ship", "load"]) {
     $(`ans-${key}`).classList.toggle("is-on", state.slice === key);

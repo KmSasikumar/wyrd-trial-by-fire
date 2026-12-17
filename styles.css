@@ -242,3 +242,9 @@ select {
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: .001s !important; }
 }
+
+.load-bars { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 6px; }
+.load-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.load-name { width: 64px; flex: none; font-family: "JetBrains Mono", monospace; }
+.load-track { flex: 1; height: 7px; border-radius: 99px; background: var(--rule); overflow: hidden; }
+.load-fill { display: block; height: 100%; border-radius: 99px; background: var(--load); }
