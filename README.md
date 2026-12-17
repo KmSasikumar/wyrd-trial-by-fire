@@ -1,58 +1,73 @@
-# Frontend assignment: "What do I do first?"
+# All work, triaged — my Trial by Fire
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+**K. Sasikumar Yadav** · Frontend Developer Intern assignment, Wyrd Media Labs
 
-![The starting screen](docs/starting-screen.png)
+**Live:** https://kmsasikumar.github.io/wyrd-trial-by-fire/
+**Repo:** https://github.com/KmSasikumar/wyrd-trial-by-fire
+**Run locally:** `python3 -m http.server 8000` in this folder, then open http://localhost:8000
 
-All names, clients and brands in this repo are made up.
+## My 3 questions at 10 am
 
-## Your task
+1. **What is on fire?** — overdue or blocked work that needs a human first.
+2. **What must ship today?** — due today/tomorrow, plus what waits in client review.
+3. **Where is the load concentrated?** — which client carries the most open work,
+   so I spot the next fire before it starts.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+My fuller thinking, written before I touched pixels, is in [NOTES.md](NOTES.md).
+The screen answers all three in the strip at the top — **13 on fire, 11 to ship,
+41 open** — and clicking any answer filters the list to exactly that slice.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+## What I removed, grouped and moved — and why
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+**Removed**
+- The flat 9-column table. Every row had the same weight, so a job 4 days
+  overdue looked identical to one due next week. That was the whole problem.
+- Nothing else. Every field — id, title, client, brand, type, status,
+  priority, owners, due date — is still on every row. Owners now show names
+  and roles on hover instead of bare initials.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+**Grouped**
+- By urgency, in the order I would act: 🔥 On fire (overdue/blocked) →
+  📅 Due today & tomorrow → 👀 Waiting on client → ▶ In motion → ✓ Done.
+  Within a group: priority first, then due date.
+- Client review gets its own group because the action is different —
+  chasing, not building. Mixing it into "in progress" hides it.
+- Done work (9 jobs) is grouped and collapsed behind a click. It is
+  information I might need, but it was taking the same space as the fires.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+**Moved**
+- The answers moved to the top as three big numbers, because a person at
+  10 am should not have to count rows to know how bad the morning is.
+- Due dates moved from raw `2026-11-17` to relative language — "3d overdue",
+  "due today" — because urgency is relative to today, and the raw date is
+  still there on hover.
+- Priority moved from a text cell to a coloured edge on the row, so the
+  urgent work is visible in peripheral vision while scrolling.
+- Client filtering moved from sidebar links alone to chips with live open
+  counts (the sidebar links still work and set the same filter).
 
-**AI tools are allowed.** Add a short note on how you used them.
+## The requirements, checked
 
-## Run it
+- **Laptop + phone:** responsive layout, verified at 1280px and 390px.
+- **Light + dark:** toggle in the sidebar, respects system preference first,
+  remembers your choice.
+- **Real data, working filters:** client chips, status, owner and search all
+  filter the actual `data/` JSON. Answer-strip numbers always reflect the
+  full dataset so they stay true while you explore.
+- **Three states:** Normal / Empty / 5× load switcher in the toolbar. Empty
+  shows a designed zero state (also what you get when filters match nothing).
+  5× clones the real data to 250 rows; per-group caps with "show all" keep it
+  fast instead of rendering 250 cards at once.
+- **No fields added** to the data. I derived urgency from `due` vs `today`
+  and `status`, which is all the design needed.
 
-No install needed. From this folder:
+## How I used AI tools
 
-```bash
-python3 -m http.server 8000
-# or: npx serve .
-```
-
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
-
-## The data
-
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
-
-You may add fields if your design needs them; say which and why.
-
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+As invited, honestly: I used an AI assistant (Muse) as a pair throughout —
+to pressure-test my three questions against the data (it caught that my
+answer-strip sub-counts did not add up, and that three clients tie for
+heaviest load), to generate a design direction in Google Stitch that I
+compared against the starter's warm-paper identity, and to write and
+screenshot-verify the implementation across desktop, phone, light and dark.
+The questions, the grouping logic, and every keep/cut decision are mine;
+the commit history shows the order I made them in.
