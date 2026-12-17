@@ -1,17 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>All work · Workspace</title>
+  <title>All work · What do I do first?</title>
+  <meta name="description" content="I redesigned Wyrd's All work screen around the 3 questions I ask at 10 am: what is on fire, what must ship today, and where the load sits.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">Workspace</div>
+    <div class="brand">Wyrd<span class="brand-dot">.</span></div>
     <nav>
       <p class="nav-label">Production</p>
       <a class="nav-link is-active" href="#">All work</a>
@@ -26,31 +27,79 @@
       <a class="nav-link" href="#">Admin</a>
       <a class="nav-link" href="#">Hiring</a>
     </nav>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle light and dark theme">
+      <span id="theme-icon">🌙</span><span id="theme-label">Dark</span>
+    </button>
   </aside>
 
   <main class="main">
     <header class="page-head">
-      <p class="eyebrow">Production</p>
-      <h1>All work</h1>
+      <p class="eyebrow">Production · <span id="today-label"></span></p>
+      <h1>All work, <em>triaged.</em></h1>
       <p class="subtitle" id="subtitle"></p>
     </header>
 
-    <table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+    <!-- The answer strip: my 3 questions, answered in numbers.
+         Clicking a card filters the list to exactly that slice. -->
+    <section class="answers" aria-label="The 3 questions, answered">
+      <button class="answer is-fire" id="ans-fire" type="button">
+        <span class="answer-q">1 · What is on fire?</span>
+        <span class="answer-n" id="n-fire">–</span>
+        <span class="answer-d" id="d-fire"></span>
+      </button>
+      <button class="answer is-ship" id="ans-ship" type="button">
+        <span class="answer-q">2 · What must ship today?</span>
+        <span class="answer-n" id="n-ship">–</span>
+        <span class="answer-d" id="d-ship"></span>
+      </button>
+      <button class="answer is-load" id="ans-load" type="button">
+        <span class="answer-q">3 · Where is the load?</span>
+        <span class="answer-n" id="n-load">–</span>
+        <span class="answer-d" id="d-load"></span>
+      </button>
+    </section>
+
+    <section class="toolbar" aria-label="Filters">
+      <div class="chips" id="client-chips" role="group" aria-label="Filter by client"></div>
+      <div class="toolbar-row">
+        <label class="search">
+          <span aria-hidden="true">⌕</span>
+          <input id="search" type="search" placeholder="Search title, brand, type, ID…" autocomplete="off">
+        </label>
+        <select id="status-filter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="todo">To do</option>
+          <option value="in_progress">In progress</option>
+          <option value="client_review">Client review</option>
+          <option value="blocked">Blocked</option>
+          <option value="done">Done</option>
+        </select>
+        <select id="owner-filter" aria-label="Filter by owner">
+          <option value="">Everyone</option>
+        </select>
+        <div class="state-switch" role="group" aria-label="Demo data state">
+          <button type="button" data-state="normal" class="is-on">Normal</button>
+          <button type="button" data-state="empty">Empty</button>
+          <button type="button" data-state="overloaded">5× load</button>
+        </div>
+      </div>
+      <p class="active-filter" id="active-filter" hidden></p>
+    </section>
+
+    <div id="groups"></div>
+
+    <div id="empty" class="empty" hidden>
+      <p class="empty-big">🕊️</p>
+      <h2 id="empty-title">Nothing here. Suspiciously calm.</h2>
+      <p id="empty-text">No jobs match. Either everything shipped, or a filter is hiding the fires.</p>
+      <button id="empty-reset" type="button">Show me everything</button>
+    </div>
+
+    <footer class="foot">
+      <p>I rebuilt this screen around three questions. My reasoning, what I removed,
+      grouped and moved, and how I used AI tools: see the
+      <a href="https://github.com/KmSasikumar/wyrd-trial-by-fire#readme">README</a>.</p>
+    </footer>
   </main>
 
   <script type="module" src="app.js"></script>
